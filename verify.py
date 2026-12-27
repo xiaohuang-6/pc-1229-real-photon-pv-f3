@@ -724,39 +724,88 @@ def verify_theorem3(certs: dict[str, Any]) -> dict[str, Any]:
     a_gg_70 = -cck_num / cck_den
     _float_check_close("thm3_cck_agg_70", float(a_gg_70), float(certs["thm3_cck_agg_70"]), 1e-6)
 
-    # 3g. Minimal physical saturation model: threshold s-wave pi+ (h1_pi) + Delta(1232) BW (d_Delta^+)
-    # sigma_{pi+}(w) = sigma_0 * sqrt(1 - w_th^2 / w^2) * (w_th / w) with sigma_0 ~ 140 ub at 180 MeV
-    # A_{pi+}(w) ~ 0.5135 * h1_pi -> dsigma_{pi+}(w) = 2 * A * sigma_{pi+}(w)
-    # Delta(1232): BW peak sigma_D = 500 ub at w_D = 0.340 GeV, Gamma_D = 0.120 GeV (in lab frame: w_D = (M_D^2-M_p^2)/(2 M_p))
+    # 3g. Illustrative toy two-component sensitivity model for d_Delta^+ (NOT a physical bound!)
+    # Baseline shape keeps A_{pi+}(w) = A_{pi+}^{th} constant up to w_sat = 0.60 GeV, which differs
+    # from Kurek & Lukaszuk (hep-ph/0402297v1, Sec. VII) where strong-interaction-corrected models
+    # 4-5 are positive at threshold and negative near 0.5 GeV. We therefore vary BOTH the pi+
+    # asymmetry shape (including sign-changing linear profiles crossing zero at 0.35, 0.30, 0.25 GeV)
+    # and the Delta(1232) Breit-Wigner peak cross section (300, 400, 500 ub).
+    # sigma_{pi+}(w) = 150 ub * sqrt(1 - w_th^2 / w^2) * (w_th / w) (~96 ub at 0.18 GeV)
     # A_D = -2 d_Delta^+ M_N / (C_3^V Lambda_chi) with C_3^V = 1.6, Lambda_chi = 1 GeV
     w_th = float(M_PI + M_PI**2 / (2 * M_P))
     w_sat = 0.60
     M_Delta = 1.232
-    w_D = (M_Delta**2 - float(M_P)**2) / (2 * float(M_P))
-    gam_D = 0.120 * M_Delta / float(M_P) # lab-frame FWHM ~ 0.158 GeV
+    w_D = (M_Delta**2 - float(M_P) ** 2) / (2 * float(M_P))
+    gam_D = 0.120 * M_Delta / float(M_P)  # lab-frame FWHM ~ 0.158 GeV
     ws_grid = np.linspace(w_th, w_sat, 2000)
-    sig_pi = 1.50e8 * np.sqrt(np.maximum(0.0, 1.0 - (w_th / ws_grid) ** 2)) * (w_th / ws_grid) # pb (~100 ub at 0.18 GeV)
-    sig_D = 5.0e8 * (0.25 * gam_D**2) / ((ws_grid - w_D) ** 2 + 0.25 * gam_D**2)            # pb (500 ub peak)
-    i_pi_unit = float(np.trapezoid(2.0 * float(a_pi_coeff) * sig_pi / ws_grid, ws_grid))    # pb per unit h1_pi
-    i_D_unit = float(np.trapezoid(2.0 * (-2.0 * float(M_AVG) / 1.6) * sig_D / ws_grid, ws_grid))  # pb per unit d_Delta^+
-    # Saturation condition F(w_sat) = |I_0| / I_1 <= 0.1 at a = 0!
-    # Solve d_Delta^+ central value (exact cancellation I_0 = 0) and 10% band for NPDGamma h1 = 2.6e-7:
-    I_pi_npdg = i_pi_unit * float(H1_NPDG)
-    d_delta_center = -I_pi_npdg / i_D_unit
-    # Find exact F(w_sat) <= 0.1 interval by bisection over d_Delta^+
-    def sat_F(d_val: float) -> float:
-        ds = 2.0 * float(a_pi_coeff) * float(H1_NPDG) * sig_pi + 2.0 * (-2.0 * float(M_AVG) / 1.6) * d_val * sig_D
-        i0 = abs(float(np.trapezoid(ds / ws_grid, ws_grid)))
-        i1 = float(np.trapezoid(np.abs(ds) / ws_grid, ws_grid))
-        return i0 / i1 if i1 > 0 else 1.0
-    if sat_F(d_delta_center) > 1e-10:
-        raise ValueError("Saturation center failed to zero I_0")
-    grid_d = np.linspace(d_delta_center * 0.5, d_delta_center * 1.5, 4001)
-    ok_d = grid_d[[sat_F(float(x)) <= 0.1 for x in grid_d]]
-    d_lo, d_hi = float(ok_d.min()), float(ok_d.max())
-    # Verify non-saturation if d_Delta^+ = 0: F = 1.0
-    if abs(sat_F(0.0) - 1.0) > 1e-12:
+    sig_pi = 1.50e8 * np.sqrt(np.maximum(0.0, 1.0 - (w_th / ws_grid) ** 2)) * (w_th / ws_grid)  # pb
+    c_D = -2.0 * float(M_AVG) / 1.6
+    a_pi_c = float(a_pi_coeff)
+    h1_npdg_f = float(H1_NPDG)
+
+    def solve_toy_case(shape_fn, sig_peak_ub: float) -> tuple[float, float, float, float]:
+        sig_D = (sig_peak_ub * 1.0e6) * (0.25 * gam_D**2) / ((ws_grid - w_D) ** 2 + 0.25 * gam_D**2)
+        ds_pi = 2.0 * shape_fn(ws_grid) * h1_npdg_f * sig_pi
+        I_pi = float(np.trapezoid(ds_pi / ws_grid, ws_grid))
+        i_D_unit = float(np.trapezoid(2.0 * c_D * sig_D / ws_grid, ws_grid))
+        d_ctr = -I_pi / i_D_unit
+
+        def sat_F(d_val: float) -> float:
+            ds = ds_pi + 2.0 * c_D * d_val * sig_D
+            i0 = abs(float(np.trapezoid(ds / ws_grid, ws_grid)))
+            i1 = float(np.trapezoid(np.abs(ds) / ws_grid, ws_grid))
+            return i0 / i1 if i1 > 0 else 1.0
+
+        if sat_F(d_ctr) > 1e-10:
+            raise ValueError("Toy model center failed to zero I_0")
+        step = max(abs(d_ctr) * 0.5, 1.0e-8)
+        lo_b = d_ctr
+        while sat_F(lo_b) <= 0.1:
+            lo_b -= step
+        hi_b = d_ctr
+        while sat_F(hi_b) <= 0.1:
+            hi_b += step
+        a_lo, b_lo = lo_b, d_ctr
+        for _ in range(70):
+            mid = 0.5 * (a_lo + b_lo)
+            if sat_F(mid) > 0.1:
+                a_lo = mid
+            else:
+                b_lo = mid
+        a_hi, b_hi = d_ctr, hi_b
+        for _ in range(70):
+            mid = 0.5 * (a_hi + b_hi)
+            if sat_F(mid) <= 0.1:
+                a_hi = mid
+            else:
+                b_hi = mid
+        return I_pi, d_ctr, b_lo, a_hi
+
+    toy_shapes = [
+        ("const", lambda w: a_pi_c * np.ones_like(w)),
+        ("lin035", lambda w: a_pi_c * (1.0 - (w - w_th) / (0.35 - w_th))),
+        ("lin030", lambda w: a_pi_c * (1.0 - (w - w_th) / (0.30 - w_th))),
+        ("lin025", lambda w: a_pi_c * (1.0 - (w - w_th) / (0.25 - w_th))),
+    ]
+    toy_res: dict[tuple[str, int], tuple[float, float, float, float]] = {}
+    for sname, sfn in toy_shapes:
+        for spk in (500, 400, 300):
+            toy_res[(sname, spk)] = solve_toy_case(sfn, float(spk))
+
+    # Sanity checks: 500 -> 300 ub scales d_ctr by 5/3; sign-changing shapes shift d_ctr outside const-500 band
+    I_pi_const, d_c500, d_c500_lo, d_c500_hi = toy_res[("const", 500)]
+    _, d_c300, d_c300_lo, d_c300_hi = toy_res[("const", 300)]
+    _float_check_close("thm3_toy_sig300_ratio", d_c300 / d_c500, 5.0 / 3.0, 1e-10)
+    _float_check_close("thm3_toy_const_sig300_d_ctr", d_c300, float(certs["thm3_toy_const_sig300_d_ctr"]), 1e-6)
+    _float_check_close("thm3_toy_lin030_sig300_d_ctr", toy_res[("lin030", 300)][1], float(certs["thm3_toy_lin030_sig300_d_ctr"]), 1e-6)
+    # Verify non-saturation for single-sign constant threshold model when d_Delta^+ = 0
+    ds_pi_only = 2.0 * a_pi_c * h1_npdg_f * sig_pi
+    if abs(abs(float(np.trapezoid(ds_pi_only / ws_grid, ws_grid))) / float(np.trapezoid(np.abs(ds_pi_only) / ws_grid, ws_grid)) - 1.0) > 1e-12:
         raise ValueError("Single-sign threshold model must have F=1.0")
+    all_ctrs = [v[1] for v in toy_res.values()]
+    for key_sc in (("lin035", 500), ("lin030", 500), ("lin025", 500), ("const", 300)):
+        if d_c500_lo <= toy_res[key_sc][1] <= d_c500_hi:
+            raise ValueError(f"Toy sensitivity case {key_sc} unexpectedly stayed inside const-500 band")
 
     return {
         "thm3_taylor_exact_ok": True,
@@ -775,9 +824,18 @@ def verify_theorem3(certs: dict[str, Any]) -> dict[str, Any]:
         "thm3_beta_chi_npdg": float(f"{float(beta_chi):.6e}"),
         "thm3_gamma_chi_npdg": float(f"{float(gamma_chi):.6e}"),
         "thm3_cck_agg_70": float(f"{float(a_gg_70):.6e}"),
-        "thm3_sat_I_pi_npdg_pb": round(I_pi_npdg, 4),
-        "thm3_sat_d_delta_center": float(f"{d_delta_center:.6e}"),
-        "thm3_sat_d_delta_band_F01": [float(f"{d_lo:.6e}"), float(f"{d_hi:.6e}")],
+        "thm3_toy_const_sig500_I_pi_pb": round(I_pi_const, 4),
+        "thm3_toy_const_sig500_d_ctr": float(f"{d_c500:.6e}"),
+        "thm3_toy_const_sig500_band_F01": [float(f"{d_c500_lo:.6e}"), float(f"{d_c500_hi:.6e}")],
+        "thm3_toy_const_sig300_d_ctr": float(f"{d_c300:.6e}"),
+        "thm3_toy_const_sig300_band_F01": [float(f"{d_c300_lo:.6e}"), float(f"{d_c300_hi:.6e}")],
+        "thm3_toy_lin035_sig500_d_ctr": float(f"{toy_res[('lin035', 500)][1]:.6e}"),
+        "thm3_toy_lin035_sig300_d_ctr": float(f"{toy_res[('lin035', 300)][1]:.6e}"),
+        "thm3_toy_lin030_sig500_d_ctr": float(f"{toy_res[('lin030', 500)][1]:.6e}"),
+        "thm3_toy_lin030_sig300_d_ctr": float(f"{toy_res[('lin030', 300)][1]:.6e}"),
+        "thm3_toy_lin025_sig500_d_ctr": float(f"{toy_res[('lin025', 500)][1]:.6e}"),
+        "thm3_toy_lin025_sig300_d_ctr": float(f"{toy_res[('lin025', 300)][1]:.6e}"),
+        "thm3_toy_d_ctr_span": [float(f"{min(all_ctrs):.6e}"), float(f"{max(all_ctrs):.6e}")],
     }
 
 
@@ -880,42 +938,82 @@ def verify_section5(certs: dict[str, Any]) -> dict[str, Any]:
     _float_check_close("sec5_da_year_box", da_year_box, float(certs["sec5_da_year_box"]), 1e-8)
     _float_check_close("sec5_da_ft_tagged_1e6s", da_ft_tagged, float(certs["sec5_da_ft_tagged_1e6s"]), 1e-8)
 
-    # 5d. Deterministic Monte Carlo pseudo-experiment (2000 trials, fixed seed 12292026)
-    # Sum-rule test across 3 energy bins: low [0.15, 0.60] GeV, mid [0.60, 10] GeV, high [10, 5600] GeV
-    # Inject true signal A_low = +1.335e-7 (I_low = +14.7 pb), cancelling mid+high (I_mid = -10.7 pb, I_high = -4.0 pb -> I_true = 0)
+    # 5d. Derived-error sensitivity propagation & non-circular Monte Carlo (2000 trials, seed 12292026)
+    # Every bin uncertainty is derived directly from the fixed-target / GF-LHC rates above
+    # (no typed-in collider errors, and NO built-in cancellation between bins).
+    # We treat the 1-Snowmass-year (1e7 s) GF-LHC asymmetry precision as a representative per-bin
+    # error (lower bound ignoring energy-scan luminosity splits), reporting BOTH the Donnachie-Landshoff
+    # energy-integrated weights and the constant-145.018-ub reference weights.
+    def sigma_gp_ub_w(w_arr: np.ndarray) -> np.ndarray:
+        s_arr = float(M_P) ** 2 + 2.0 * float(M_P) * w_arr
+        return 67.7 * (s_arr ** 0.0808) + 129.0 * (s_arr ** (-0.4525))
+
     rng = np.random.default_rng(12292026)
     n_mc = 2000
-    # Systematic error budget: polarization scale dP/P = 1e-2, helicity-correlated false asymmetry sigma_hc = 5e-9
     dp_rel = 1.0e-2
     sig_hc_ft = 5.0e-9
-    # Convert bin asymmetry uncertainties to integral I_bin [pb] via weight W_bin = 2 * sigma_bin * Delta(ln w)
     ln_low = math.log(0.60 / 0.15)
     ln_mid = math.log(10.0 / 0.60)
     ln_hi = math.log(5600.0 / 10.0)
-    # Weights chosen so I_low = +14.7 pb corresponds to A_low ~ +5.4e-8 avg over bin
-    w_low_pb = 2.0 * 1.0e8 * ln_low   # avg sigma_had ~ 100 ub = 1e8 pb -> 2.77e8 pb
-    I_low_true = float(certs["thm3_I_nlo_npdg_pb"])
-    I_mid_true = -10.701715
-    I_hi_true = -(I_low_true + I_mid_true)
-    # Achievable fixed-target 1e6s stat err on low bin + idealized upgraded-collider high-energy errors
+    w_low_pb = 2.0 * 1.0e8 * ln_low  # representative avg sigma_had ~ 100 ub = 1e8 pb -> 2.77e8 pb
+    u_mid = np.linspace(math.log(0.60), math.log(10.0), 4000)
+    u_hi = np.linspace(math.log(10.0), math.log(5600.0), 4000)
+    w_mid_dl_pb = float(np.trapezoid(2.0 * sigma_gp_ub_w(np.exp(u_mid)) * 1.0e6, u_mid))
+    w_hi_dl_pb = float(np.trapezoid(2.0 * sigma_gp_ub_w(np.exp(u_hi)) * 1.0e6, u_hi))
+    w_mid_const_pb = 2.0 * sig_tot_102 * 1.0e6 * ln_mid
+    w_hi_const_pb = 2.0 * sig_tot_102 * 1.0e6 * ln_hi
+
     sig_I_low_stat = w_low_pb * da_ft_tagged
     sig_I_low_hc = w_low_pb * sig_hc_ft
-    sig_I_mid_stat = 1.50
-    sig_I_hi_stat = 2.00
-    sig_tail_rho = 0.80  # unmeasured w > 5600 GeV Regge rho/omega tail uncertainty (pb)
+    sig_I_mid_box = w_mid_dl_pb * da_year_box
+    sig_I_hi_box = w_hi_dl_pb * da_year_box
+    sig_I_mid_const_box = w_mid_const_pb * da_year_box
+    sig_I_hi_const_box = w_hi_const_pb * da_year_box
+    sig_I_mid_gauss = w_mid_dl_pb * da_year_gauss
+    sig_I_hi_gauss = w_hi_dl_pb * da_year_gauss
+    # Unmeasured w > 5600 GeV Regge rho/omega tail scale from |Delta sigma(5600)| <= 2 sigma_tot da_year
+    rho_tail_5600 = (5600.0 ** (0.55 - 1.0)) / (1.0 - 0.55)
+    sig_5600_ub = float(sigma_gp_ub_w(np.array([5600.0]))[0])
+    sig_tail_rho_box = 2.0 * sig_5600_ub * 1.0e6 * da_year_box * rho_tail_5600
+    sig_tail_rho_gauss = sig_tail_rho_box * math.sqrt(4.0 * math.pi)
+
+    _float_check_close("sec5_mc_sig_mid_box_pb", sig_I_mid_box, float(certs["sec5_mc_sig_mid_box_pb"]), 1e-6)
+    _float_check_close("sec5_mc_sig_hi_box_pb", sig_I_hi_box, float(certs["sec5_mc_sig_hi_box_pb"]), 1e-6)
+
+    # Independent, non-cancelling synthetic input (unbalanced NLO residual; NO I_hi = -(I_low + I_mid))
+    I_low_in = float(certs["thm3_I_nlo_npdg_pb"])
+    I_mid_in = 0.0
+    I_hi_in = 0.0
+    I_sum_in = I_low_in + I_mid_in + I_hi_in
 
     p_meas = 1.0 + rng.normal(0.0, dp_rel, n_mc)
-    I_low_obs = (I_low_true + rng.normal(0.0, sig_I_low_stat, n_mc) + rng.normal(0.0, sig_I_low_hc, n_mc)) / p_meas
-    I_mid_obs = (I_mid_true + rng.normal(0.0, sig_I_mid_stat, n_mc)) / p_meas
-    I_hi_obs = (I_hi_true + rng.normal(0.0, sig_I_hi_stat, n_mc)) / p_meas
-    I_tot_obs = I_low_obs + I_mid_obs + I_hi_obs
-    sig_tot_expected = math.sqrt(sig_I_low_stat**2 + sig_I_low_hc**2 + sig_I_mid_stat**2 + sig_I_hi_stat**2 + sig_tail_rho**2)
-    # Check polarization scale drops out of exact null sum rule (I_low + I_mid + I_hi = 0) up to shot noise!
+    I_low_obs = (I_low_in + rng.normal(0.0, sig_I_low_stat, n_mc) + rng.normal(0.0, sig_I_low_hc, n_mc)) / p_meas
+    I_mid_obs = (I_mid_in + rng.normal(0.0, sig_I_mid_box, n_mc)) / p_meas
+    I_hi_obs = (I_hi_in + rng.normal(0.0, sig_I_hi_box, n_mc)) / p_meas
+    I_tail_obs = rng.normal(0.0, sig_tail_rho_box, n_mc)
+    I_tot_obs = I_low_obs + I_mid_obs + I_hi_obs + I_tail_obs
+
+    sig_tot_box = math.sqrt(
+        sig_I_low_stat**2 + sig_I_low_hc**2 + sig_I_mid_box**2 + sig_I_hi_box**2 + sig_tail_rho_box**2 + (dp_rel * I_sum_in) ** 2
+    )
+    sig_tot_gauss = math.sqrt(
+        sig_I_low_stat**2 + sig_I_low_hc**2 + sig_I_mid_gauss**2 + sig_I_hi_gauss**2 + sig_tail_rho_gauss**2 + (dp_rel * I_sum_in) ** 2
+    )
     mc_mean = float(np.mean(I_tot_obs))
     mc_std = float(np.std(I_tot_obs, ddof=1))
-    mc_3sig_cov = float(np.mean(np.abs(I_tot_obs) <= 3.0 * sig_tot_expected))
-    if abs(mc_mean) > 0.25 or not (2.2 <= mc_std <= 3.5) or mc_3sig_cov < 0.99:
-        raise ValueError(f"MC null check failed: mean={mc_mean}, std={mc_std}, cov={mc_3sig_cov}")
+    mc_mean_se = mc_std / math.sqrt(n_mc)
+    mc_3sig_cov = float(np.mean(np.abs(I_tot_obs - I_sum_in) <= 3.0 * sig_tot_box))
+    mc_snr_1yr_box = abs(I_sum_in) / sig_tot_box
+    coll_box_err = math.sqrt(sig_I_mid_box**2 + sig_I_hi_box**2 + sig_tail_rho_box**2)
+    fixed_sys_var = sig_I_low_stat**2 + sig_I_low_hc**2 + (dp_rel * I_sum_in) ** 2
+    yr_per_bin_3sig_box = (3.0 * coll_box_err / math.sqrt(I_sum_in**2 - 9.0 * fixed_sys_var)) ** 2
+
+    if abs(mc_mean - I_sum_in) > 4.0 * mc_mean_se:
+        raise ValueError(f"MC mean biased beyond 4 SE: mean={mc_mean}, in={I_sum_in}, se={mc_mean_se}")
+    if abs(mc_std - sig_tot_box) / sig_tot_box > 0.08:
+        raise ValueError(f"MC std mismatch vs derived quadrature: mc_std={mc_std}, expected={sig_tot_box}")
+    if mc_3sig_cov < 0.99 or sig_I_mid_box < 5000.0 or sig_I_hi_box < 10000.0:
+        raise ValueError(f"MC derived-error sanity check failed: cov={mc_3sig_cov}, mid={sig_I_mid_box}, hi={sig_I_hi_box}")
 
     return {
         "sec5_coll_sqrts_gev": round(sqrts_max, 6),
@@ -933,10 +1031,23 @@ def verify_section5(certs: dict[str, Any]) -> dict[str, Any]:
         "sec5_ft_rate_hz": float(f"{r_had_ft:.6e}"),
         "sec5_da_ft_tagged_1e6s": float(f"{da_ft_tagged:.6e}"),
         "sec5_da_ft_untagged_1e6s": float(f"{da_ft_untagged:.6e}"),
-        "sec5_mc_null_mean_pb": round(mc_mean, 6),
-        "sec5_mc_null_std_pb": round(mc_std, 6),
+        "sec5_mc_injected_sum_pb": round(I_sum_in, 6),
+        "sec5_mc_sig_low_stat_pb": round(sig_I_low_stat, 6),
         "sec5_mc_sig_low_hc_pb": round(sig_I_low_hc, 6),
+        "sec5_mc_sig_mid_box_pb": round(sig_I_mid_box, 2),
+        "sec5_mc_sig_hi_box_pb": round(sig_I_hi_box, 2),
+        "sec5_mc_sig_mid_const145_box_pb": round(sig_I_mid_const_box, 2),
+        "sec5_mc_sig_hi_const145_box_pb": round(sig_I_hi_const_box, 2),
+        "sec5_mc_sig_mid_gauss_pb": round(sig_I_mid_gauss, 2),
+        "sec5_mc_sig_hi_gauss_pb": round(sig_I_hi_gauss, 2),
+        "sec5_mc_sig_tail_rho_box_pb": round(sig_tail_rho_box, 2),
+        "sec5_mc_sig_tot_box_pb": round(sig_tot_box, 2),
+        "sec5_mc_sig_tot_gauss_pb": round(sig_tot_gauss, 2),
+        "sec5_mc_mean_pb": round(mc_mean, 2),
+        "sec5_mc_std_pb": round(mc_std, 2),
         "sec5_mc_3sig_cov": round(mc_3sig_cov, 6),
+        "sec5_mc_snr_1yr_box": float(f"{mc_snr_1yr_box:.6e}"),
+        "sec5_mc_yr_per_bin_3sig_box": float(f"{yr_per_bin_3sig_box:.3e}"),
     }
 
 

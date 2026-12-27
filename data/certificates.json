@@ -16,6 +16,8 @@
   "thm3_beta_chi_npdg": "2.01039130477219967e-8",
   "thm3_gamma_chi_npdg": "-5.72097121703401184e-9",
   "thm3_cck_agg_70": "-8.756656221795094e-9",
+  "thm3_toy_const_sig300_d_ctr": "5.130390469554e-08",
+  "thm3_toy_lin030_sig300_d_ctr": "-1.806623967554e-09",
   "thm4_gf_sqrts_exact_gev": "102.5159874765291",
   "thm4_gf_fom_c12": "0.0007056",
   "thm4_kl_eq45_printed_g_ratio": "0.2239768335721408",
@@ -23,5 +25,7 @@
   "sec5_coll_sqrts_gev": "102.5159874765291",
   "sec5_sig_tot_102_ub": "145.018278330944",
   "sec5_da_year_box": "7.67092935008717e-06",
-  "sec5_da_ft_tagged_1e6s": "9.27017637522574e-10"
+  "sec5_da_ft_tagged_1e6s": "9.27017637522574e-10",
+  "sec5_mc_sig_mid_box_pb": "6012.339843",
+  "sec5_mc_sig_hi_box_pb": "11965.470710"
 }

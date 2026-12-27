@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""18/18 adversarial tamper suite for PC-1229 verifier and manifest.
+"""20/20 adversarial tamper suite for PC-1229 verifier and manifest.
 
 Each test mutates a single certificate, physical assumption, or manifest digest
 and asserts BOTH failure AND an exact expected error substring.
@@ -164,7 +164,21 @@ def main() -> None:
             tmp_p.unlink(missing_ok=True)
     expect_err("18_manifest_sha256", t18, "manifest sha256 mismatch for README.md")
 
-    print("TAMPER_TESTS_REJECTED=18/18")
+    # 19. Reject old tiny typed-in collider high-energy bin error (2.0 pb vs derived ~11,965 pb)
+    def t19():
+        c = copy.deepcopy(certs)
+        c["sec5_mc_sig_hi_box_pb"] = "2.0"
+        V.run_verification(c, check_manifest=False)
+    expect_err("19_mc_tiny_hi_err", t19, "sec5_mc_sig_hi_box_pb mismatch")
+
+    # 20. Reject 500-ub constant-shape d_Delta^+ injected into 300-ub toy sensitivity check
+    def t20():
+        c = copy.deepcopy(certs)
+        c["thm3_toy_const_sig300_d_ctr"] = "3.078234e-8"
+        V.run_verification(c, check_manifest=False)
+    expect_err("20_toy_sig300_d_ctr", t20, "thm3_toy_const_sig300_d_ctr mismatch")
+
+    print("TAMPER_TESTS_REJECTED=20/20")
 
 
 if __name__ == "__main__":

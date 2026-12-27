@@ -2,15 +2,17 @@
 
 **Target Problem:** [PC-1229](https://openrsi.foundation/openrsi-physics/#commons/p/PC-1229) (`PC-001229`) — *Measurement of the real-photon parity-violating structure function $F_3$ and test of its superconvergence sum rule*
 
-**Status / Scope:** **Partial result.** No experimental measurement of the purely electromagnetic real-photon parity-violating structure function $F_3(\omega)$ currently exists, and the CERN Gamma Factory–LHC colliding-beam configuration outlined in `arXiv:2106.06584` has not been constructed. This monograph therefore does **not** report experimental data or claim an empirical test of the sum rule. Instead, it establishes:
+**Status / Scope:** **Partial result.** No experimental measurement of the purely electromagnetic real-photon parity-violating structure function $F_3(\omega)$ currently exists, and the CERN Gamma Factory–LHC colliding-beam configuration outlined in `arXiv:2106.06584` has not been constructed. This monograph therefore does **not** report experimental data or claim an empirical test of the sum rule. It explicitly separates **independent checks/reproductions** of previously published results from **new additions/corrections** contributed here:
 
-1. **Theorem 1:** Exact covariant QFT kinematics, gauge invariance, crossing, Low-Energy Theorem (LET), partial-fraction dispersion equivalence, and the formal $C$-parity/Regge/odderon obstruction to superconvergence.
-2. **Theorem 2:** First-principles 4D Weyl-spinor tree-level electroweak proofs for $\gamma\nu\to W^+ e^-$, $\gamma e^-\to Z^0 e^-$, and $\gamma e^-\to W^-\nu$, resolving collinear helicity-flip anomalies, proving an exact anomalous-$W$-moment theorem ($\kappa_W = 1 + \Delta\kappa$), refuting $\Delta\sigma_+ = 0$ for massive neutrinos, and confirming polarized-target sum-rule violation.
-3. **Theorem 3:** Exact analytic continuation and 80-dps dispersion-relation proof for NLO HB$\chi$PT $F_4^{\mathrm{NLO}}(\omega)$, NPDGamma-2018 updates to $\beta_\chi^-$, $\gamma_\chi^-$, $A_{\pi^+}^{\mathrm{th}}$, and the non-superconvergent NLO residual, exact GDH benchmarks, and a two-component $\pi^++\Delta(1232)$ saturation band for $d_\Delta^+$.
-4. **Theorem 4:** Verbatim primary-source errata audit across five directly opened OA arXiv `.tex` sources (`hep-ph/0402297v1`, `2106.06584v1`, `nucl-th/0207038v1`, `nucl-th/0009031v1`, `1812.03352v2`).
-5. **Section 5:** Quantitative Gamma Factory fixed-target and LHC-collider feasibility study, Bethe–Heitler pair-production dilution, luminosity overlap conventions, deterministic 2000-trial Monte Carlo pseudo-experiment, and systematic error budget.
+| Category | Reproduction / Check of Published Result | New Addition / Correction in This Work |
+| :--- | :--- | :--- |
+| **Theorem 1** (Kinematics & Regge/odderon) | Forward PV Compton tensor, gauge invariance, crossing, $O(\omega^3)$ LET, partial-fraction dispersion equivalence (`nucl-th/0207038v1`, `hep-ph/0402297v1` Sec. II), Eq. (2183) dictionary (`arXiv:2106.06584v1`), CCK forward projections (`nucl-th/0009031v1` Eq. (178)). | Catching $\hat{k}'\cdot\bar{\varepsilon}'_f\equiv 0$ in `hep-ph/0402297v1` Eq. (4.1); explicit $(P,C,CP)=(-1,-1,+1)$ odderon-tension quantification (`0.04572` $\rho$-tail vs. `9.790` / `132.418` divergence at $\Lambda=10^8\,\mathrm{GeV}$), contrasted with isovector virtual $\gamma W$-box $F_3^{(0)}$. |
+| **Theorem 2** (Electroweak processes) | **Vanishing of the three tree-level EW integrals** ($\gamma\nu\to W^+ e^-$, $\gamma e^-\to Z^0 e^-$, $\gamma e^-\to W^-\nu$) and **polarized-target sum-rule violation** for massless-$\nu$ $\gamma\nu\to W^+ e^-$ — **already stated in Kurek & Łukaszuk (`hep-ph/0402297v1`, Sec. III)**; re-verified independently via 4D Weyl-spinor amplitudes. | Restoring missing finite collinear helicity-flip terms ($+8r(1-r)$, $+2r$); repairing printed errors in Eqs. (9.2), (9.6) (`-4.0` vs. `0`), (9.8) (`+2.0` vs. `7.97e-84`), (9.9), (9.11) (`r_Z\to r_W`, `1.25e-83`), (9.12), (B.3)–(B.4); massive-$\nu$ counterexample $\Delta\sigma_+=-0.0040163479\neq 0$ qualifying Eq. (9.5) to $m_\nu=0$; explicit $2\sqrt{2}\alpha G_F = 93.740\,\mathrm{pb}$ asymptotic limit; **exact anomalous-$W$-moment theorem** ($\kappa_W=1+\Delta\kappa$). |
+| **Theorem 3** (HB$\chi$PT & toy model) | **Non-superconvergence of NLO HB$\chi$PT** $F_4^{\mathrm{NLO}}$ and PC $A_3^{\mathrm{NLO}}$ — **already stated in Kurek & Łukaszuk (`hep-ph/0402297v1`, Sec. V)**; GDH benchmarks (`p,n,d`), Chen–Ji threshold ratio, CCK Eq. (462) (`-8.757e-9`), Łukaszuk (2002) $I_{\mathrm{NLO}}$ scale, K&Ł Sec. IV $F\le 0.1$ criterion. | Certified 80-dps $\arcsin(x+i0^+)$ branch-cut & PV dispersion verification (`5.93e-82` / `0.0`); PDG-2024 / NPDGamma-2018 updates ($I_{\mathrm{NLO}}=+14.702\,\mathrm{pb}$, $\beta_\chi^-$, $\gamma_\chi^-$, $A_{\pi^+}^{\mathrm{th}}$); **illustrative toy** two-component $d_\Delta^+$ sensitivity table (not a physical bound) varying $\pi^+$ shape and $\sigma_\Delta^{\mathrm{peak}}\in\{300,400,500\}\,\mu\mathrm{b}$. |
+| **Theorem 4** (Errata audit) | Confirmed accurate values: CCK Eq. (462), GF line 1801 `FOM`, GF line 1798 `0.52`, Seng et al. ratio `36`. | Verbatim errata audit across 5 OA arXiv `.tex` sources (`hep-ph/0402297v1`, `2106.06584v1`, `1812.03352v2` typos/inconsistencies, missing $4\pi$ Gaussian factor). |
+| **Section 5** (GF feasibility & MC) | Baseline Gamma Factory parameters (`arXiv:2106.06584v1`) and Donnachie–Landshoff $\sigma_{\mathrm{tot}}^{\gamma p}$ fit. | Fixed-target Bethe–Heitler pair dilution ($B/S=50$), box vs. Gaussian luminosity comparison, and non-circular 2000-trial MC with **derived** GF–LHC bin uncertainties (`6,012` / `11,965 pb` DL-integrated; `6,259` / `14,079 pb` at constant `145.02 μb`). |
 
-All symbolic identities, 80-dps `python-flint` (Arb) / `mpmath` checks, Feynman-amplitude tests, and Monte Carlo simulations are independently reproduced by `verify.sh` (`verify.py`).
+All symbolic identities, 80-dps `python-flint` (Arb) / `mpmath` checks, Feynman-amplitude tests, and derived-error Monte Carlo simulations are independently reproduced by `verify.sh` (`verify.py`).
 
 ---
 
@@ -106,7 +108,9 @@ Because $F_3$ couples to the spin-independent nucleon vector current $\bar{u}(P)
 
 ---
 
-## 2. Theorem 2 — First-Principles Electroweak Proofs, Collinear Anomalies, and the Anomalous-$W$-Moment Theorem
+## 2. Theorem 2 — Electroweak Sum-Rule Checks, Formula Corrections, and the Anomalous-$W$-Moment Theorem
+
+*Attribution note (reproduction vs. new material):* Kurek & Łukaszuk (`hep-ph/0402297v1`, Sec. III, lines 246–260) **already state** that (a) the tree-level polarized-photon superconvergence integral Eq. (2.1) vanishes for all three processes ($\gamma\nu\to W^+ e^-$, $\gamma e^-\to Z^0 e^-$, $\gamma e^-\to W^-\nu$) and (b) $\gamma\nu\to W^+ e^-$ with massless neutrinos violates the polarized-target sum rule Eq. (1.5). Those two statements are **reproduced/checked** below from scratch. Our **new additions** in this section are: (i) the finite mass-independent collinear helicity-flip constants ($+8r(1-r)$ and $+2r$), (ii) pinpointing and repairing the printed formula errors in `hep-ph/0402297v1` Eqs. (9.2), (9.6), (9.8), (9.9), (9.11), (9.12), and Appendix B Eqs. (B.3)–(B.4), (iii) the massive-neutrino counterexample $\Delta\sigma_+ \neq 0$ qualifying Eq. (9.5) to $m_\nu = 0$, (iv) the explicit asymptotic value $2\sqrt{2}\alpha G_F = 93.739554\,\mathrm{pb}$, and (v) the exact anomalous-$W$-moment theorem ($\kappa_W = 1 + \Delta\kappa$) for $\gamma e_L^-\to W^-\nu$.
 
 We compute all three lowest-order electroweak polarized scattering processes from first principles using explicit 4D Weyl-basis Dirac matrices, circular photon polarizations, exact massive-lepton helicity projectors, and the unitary-gauge $W/Z$ polarization sum $-g^{\mu\nu} + K^\mu K^\nu/M^2$. Every amplitude satisfies the exact electromagnetic Ward identity ($|\mathcal{M}(\varepsilon \to q)|^2 \le 10^{-13}$).
 
@@ -190,7 +194,9 @@ In `hep-ph/0402297v1` Eq. (B.4), SymPy confirms identically that $C_{1u}^2 = (g_
 
 ---
 
-## 3. Theorem 3 — Exact HB$\chi$PT $F_4^{\mathrm{NLO}}$ Analytic Structure, NPDGamma Updates, and Saturation Bounds
+## 3. Theorem 3 — HB$\chi$PT $F_4^{\mathrm{NLO}}$ Superconvergence Check, Analytic Continuation, NPDGamma Updates, and Toy $d_\Delta^+$ Sensitivity
+
+*Attribution note (reproduction vs. new material):* Kurek & Łukaszuk (`hep-ph/0402297v1`, Sec. V, lines 394–411) **already state** that NLO HB$\chi$PT $F_4^{\mathrm{NLO}}(\omega)$ and parity-conserving $A_3^{\mathrm{NLO}}(\omega)$ violate the superconvergence condition $f/\omega\to 0$ (because $\operatorname{Re}(F_4^{\mathrm{NLO}}/\omega)$ tends to a nonzero constant as $\omega\to\infty$). That violation is listed here as a **check**. Our **new additions** in this section are the explicit 80-dps upper-half-plane branch-cut and Cauchy-PV dispersion verification, the PDG-2024/NPDGamma-2018 Arb-certified updates, and the **illustrative toy** sensitivity table in Section 3.3.
 
 ### 3.1 Exact Branch Cut and Dispersion Proof for $h(x) = x - x^{-1}\arcsin^2(x)$
 
@@ -221,15 +227,25 @@ Using PDG 2024 constants ($\alpha^{-1} = 137.035999177$, $M_p = 0.938272\,\mathr
 | Chen–Ji threshold $A_{\pi^+}^{\mathrm{th}}/h_\pi^1$ | $0.513516$ | $A_{\pi^+}^{\mathrm{th}} = 1.335143\times 10^{-7}$ at NPDGamma central |
 | CCK Eq. (462) $A_{\gamma\gamma}(70\,\mathrm{MeV}, \pi/2)$ | $-8.756656\times 10^{-9}$ | Confirms printed `-8.8e-9` exact (with $h_\pi^1=5\times 10^{-7}$) |
 
-### 3.3 Benchmark Two-Component Saturation Bound on $d_\Delta^+$
+### 3.3 Illustrative Toy Two-Component Sensitivity Model for $d_\Delta^+$ (Not a Physical Bound)
 
-Applying Kurek & Łukaszuk's saturation criterion $F(\omega_{\mathrm{sat}}) = |I_0|/I_1 \le 0.1$ at $\omega_{\mathrm{sat}} = 0.60\,\mathrm{GeV}$ to a transparent two-component benchmark — threshold $s$-wave $\pi^+$ production ($\sigma_0 = 150\,\mu\mathrm{b}$, $A_{\pi^+} = 0.5135\,h_\pi^1$, yielding $I_{\pi^+} = +21.5528\,\mathrm{pb}$ at NPDGamma central) plus a Breit–Wigner $\Delta(1232)$ resonance ($\sigma_{\mathrm{peak}} = 500\,\mu\mathrm{b}$, $A_\Delta = -2 d_\Delta^+ M_N/(C_3^V\Lambda_\chi)$ with $C_3^V = 1.6, \Lambda_\chi = 1\,\mathrm{GeV}$) — requires exact cancellation at $d_\Delta^+ = 3.078234\times 10^{-8}$ and restricts the $F \le 0.1$ band to
+The earlier draft quoted a single narrow band $[2.915, 3.252]\times 10^{-8}$ from a fixed two-component model holding $A_{\pi^+}(\omega) = A_{\pi^+}^{\mathrm{th}}$ constant up to $\omega_{\mathrm{sat}} = 0.60\,\mathrm{GeV}$ with $\sigma_\Delta^{\mathrm{peak}} = 500\,\mu\mathrm{b}$. **We withdraw that band as a physical saturation bound on $d_\Delta^+$.** As Kurek & Łukaszuk (`hep-ph/0402297v1`, Sec. VII, Figs. `asym4`–`asym5`, lines 640–643) explicitly show, in their strong-interaction-corrected ($K=3$) models 4 and 5 the $\pi^+$ asymmetry is **positive at threshold and negative near $0.5\,\mathrm{GeV}$** (not constant), and changing $\sigma_\Delta^{\mathrm{peak}}$ from $500\,\mu\mathrm{b}$ to $300\,\mu\mathrm{b}$ (the value used in Section 5) directly rescales $d_\Delta^+$ by $5/3$.
 
-$$
-d_\Delta^+ \in [2.915088,\, 3.252155] \times 10^{-8}
-$$
+To illustrate the extreme model sensitivity using Kurek & Łukaszuk's Sec. IV criterion $F(\omega_{\mathrm{sat}}) = |I_0|/I_1 \le 0.1$ at $\omega_{\mathrm{sat}} = 0.60\,\mathrm{GeV}$, `verify.py` keeps the same toy cross-section envelopes ($\sigma_{\pi^+}(\omega) = 150\,\mu\mathrm{b}\sqrt{1 - \omega_{\mathrm{th}}^2/\omega^2}\,(\omega_{\mathrm{th}}/\omega)$, Breit–Wigner $\Delta(1232)$ with $C_3^V = 1.6, \Lambda_\chi = 1\,\mathrm{GeV}$, and NPDGamma-2018 central $h_\pi^1 = 2.6\times 10^{-7}$), and computes exact bisected roots across **four $\pi^+$ asymmetry shapes** — constant positive plus three sign-changing linear profiles $A_{\pi^+}(\omega) = A_{\pi^+}^{\mathrm{th}}[1 - (\omega - \omega_{\mathrm{th}})/(\omega_0 - \omega_{\mathrm{th}})]$ crossing zero at $\omega_0 \in \{0.35, 0.30, 0.25\}\,\mathrm{GeV}$ — and **three $\Delta(1232)$ peak cross sections** $\sigma_\Delta^{\mathrm{peak}} \in \{500, 400, 300\}\,\mu\mathrm{b}$:
 
-(well inside the current loose $d_\Delta^- = (3\pm 10)\times 10^{-7}$ bound and right at the target sensitivity of the Gamma Factory; note this is a two-component benchmark neglecting non-resonant $\rho/\omega$ exchanges and unitarized partial waves).
+| $A_{\pi^+}(\omega)$ toy profile ($A(0.50)/A_{\mathrm{th}}$) | $I_{\pi^+}$ [pb] | $\sigma_\Delta^{\mathrm{peak}}$ [$\mu$b] | Zero-crossing $d_\Delta^+$ | $F(\omega_{\mathrm{sat}})\le 0.1$ interval |
+| :--- | :---: | :---: | :---: | :---: |
+| Constant positive (`+1.000`) | `+21.5528` | `500` | `+3.078234e-08` | `[+2.915047e-08, +3.252186e-08]` |
+| Constant positive (`+1.000`) | `+21.5528` | `400` | `+3.847793e-08` | `[+3.643809e-08, +4.065232e-08]` |
+| Constant positive (`+1.000`) | `+21.5528` | `300` | `+5.130390e-08` | `[+4.858412e-08, +5.420309e-08]` |
+| Sign-changing $\omega_0=0.35\,\mathrm{GeV}$ (`-0.750`) | `+4.8176` | `500` | `+6.880658e-09` | `[+5.177483e-09, +8.696575e-09]` |
+| Sign-changing $\omega_0=0.35\,\mathrm{GeV}$ (`-0.750`) | `+4.8176` | `300` | `+1.146776e-08` | `[+8.629138e-09, +1.449429e-08]` |
+| Sign-changing $\omega_0=0.30\,\mathrm{GeV}$ (`-1.333`) | `-0.7590` | `500` | `-1.083974e-09` | `[-3.040069e-09, +9.154207e-10]` |
+| Sign-changing $\omega_0=0.30\,\mathrm{GeV}$ (`-1.333`) | `-0.7590` | `300` | `-1.806624e-09` | `[-5.066781e-09, +1.525701e-09]` |
+| Sign-changing $\omega_0=0.25\,\mathrm{GeV}$ (`-2.499`) | `-11.9094` | `500` | `-1.700935e-08` | `[-1.985176e-08, -1.440206e-08]` |
+| Sign-changing $\omega_0=0.25\,\mathrm{GeV}$ (`-2.499`) | `-11.9094` | `300` | `-2.834891e-08` | `[-3.308626e-08, -2.400344e-08]` |
+
+*(Intermediate `400 ub` entries for the sign-changing profiles scale identically by `5/4` relative to `500 ub`.)* Varying only these two toy assumptions moves the central value across **`[-2.834891e-08, +5.130390e-08]`**, spanning **both signs and zero** — well outside the old constant-$500\,\mu\mathrm{b}$ range. Moreover, NPDGamma-2018's $\pm 1\sigma$ uncertainty ($h_\pi^1 \in [1.383, 3.817]\times 10^{-7}$) scales every row linearly by $[0.5321\times, 1.4679\times]$, and the toy model omits $\pi^0$ channels, non-resonant $\rho/\omega$ exchanges, $\mu^*$ and $h_E$ couplings, and unitarized partial waves. It therefore serves strictly as a qualitative sensitivity illustration, **not** as a bound on $d_\Delta^+$.
 
 ---
 
@@ -270,15 +286,27 @@ Using Gamma Factory parameters from `arXiv:2106.06584v1` ($\omega_{\mathrm{GF}} 
 | **GF–LHC Collider** (box area, $t = 10^7\,\mathrm{s}$) | $\sqrt{s} = 102.516\,\mathrm{GeV}$, $\omega_{\mathrm{eq}} = 5.60\,\mathrm{TeV}$, $\sigma_{\mathrm{tot}} = 145.02\,\mu\mathrm{b}$ | $\mathcal{L} = 1.172\times 10^{31}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ | `7.67e-6` | Needs `6.206 ab^-1` (**52,959 yr**) for $3\sigma$ at $A_\gamma=10^{-7}$ |
 | **GF–LHC Collider** (Gaussian $4\pi\sigma^2$, $t = 10^7\,\mathrm{s}$) | same | $\mathcal{L} = 9.325\times 10^{29}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ | `2.72e-5` | Needs `0.0621 ab^-1` for $3\sigma$ at $A_\gamma=10^{-6}$ |
 
-### Deterministic Monte Carlo Sum-Rule Closure Check
+### Derived-Error Sensitivity Propagation and Non-Circular Monte Carlo
 
-In `verify.py`, a seeded 2000-trial Monte Carlo (`rng = np.random.default_rng(12292026)`) simulates a three-bin sum-rule test (low $[0.15, 0.60]\,\mathrm{GeV}$ with $I_{\mathrm{low}} = +14.702\,\mathrm{pb}$, mid $[0.60, 10]\,\mathrm{GeV}$ with $-10.702\,\mathrm{pb}$, high $[10, 5600]\,\mathrm{GeV}$ with $-4.000\,\mathrm{pb}$, total $I_{\mathrm{true}} = 0$), including polarization-scale error $\delta P_\gamma / P_\gamma = 1\%$, fixed-target helicity-correlated false asymmetry $\sigma_{\mathrm{hc}} = 5\times 10^{-9}$ (`1.386 pb` on the low bin), idealized upgraded-collider bin errors (`1.50 pb`, `2.00 pb`), and Regge $\rho/\omega$ tail error (`0.80 pb`). Results:
+The earlier draft included a Monte Carlo test that defined $I_{\mathrm{hi}}^{\mathrm{true}} = -(I_{\mathrm{low}}^{\mathrm{true}} + I_{\mathrm{mid}}^{\mathrm{true}})$ and typed in tiny placeholder collider bin errors (`1.50` and `2.00 pb`). **We withdraw that "null sum-rule closure" claim completely.** Instead, `verify.py` now derives every bin uncertainty directly from the Gamma Factory statistical rates above via $W_{\mathrm{bin}} = \int_{\omega_a}^{\omega_b} 2\sigma_{\mathrm{tot}}^{\gamma p}(\omega)\,\omega^{-1}\,d\omega$ and treats 1 Snowmass year ($10^7\,\mathrm{s}$) at baseline GF–LHC luminosity as a representative per-bin asymmetry error (a conservative lower bound neglecting energy-scan luminosity splits):
 
-- Observed mean: `+0.004587 pb` (consistent with `0`; overall polarization scale cancels identically out of a null sum rule up to shot noise).
-- Observed std: `2.815624 pb`.
-- Empirical $3\sigma$ coverage: `0.999`.
+| Bin / Component | Weight $W_{\mathrm{bin}}$ [pb] | Derived $1\sigma$ Error (Box) [pb] | Derived $1\sigma$ Error (Gaussian $4\pi\sigma^2$) [pb] | Source / Scaling |
+| :--- | :---: | :---: | :---: | :--- |
+| Low `[0.15, 0.60] GeV` (stat) | `2.773e+08` (avg `100 ub`) | `0.2570` | `0.2570` | FT $\mathrm{LH}_2$, $10^6\,\mathrm{s}$ tagged ($\delta A = 9.27\times 10^{-10}$) |
+| Low `[0.15, 0.60] GeV` (HC syst) | `2.773e+08` | `1.3863` | `1.3863` | Helicity-correlated $\sigma_{\mathrm{hc}} = 5\times 10^{-9}$ |
+| Mid `[0.60, 10] GeV` (DL-integrated) | `7.838e+08` (avg `139.3 ub`) | **`6,012.34`** | **`21,313.19`** | 1 yr GF–LHC ($\delta A_{\mathrm{box}} = 7.67\times 10^{-6}$); const-`145.02 ub` gives `6,259.42` pb |
+| High `[10, 5600] GeV` (DL-integrated) | `1.560e+09` (avg `123.3 ub`) | **`11,965.47`** | **`42,416.49`** | 1 yr GF–LHC ($\delta A_{\mathrm{box}} = 7.67\times 10^{-6}$); const-`145.02 ub` gives `14,078.71` pb |
+| Tail `> 5600 GeV` ($\rho/\omega$ Regge) | `0.04572` $\times 2\sigma(5600)$ | `101.72` | `360.59` | Bound from $|\Delta\sigma(5600)|\le 2\sigma_{\mathrm{tot}}\delta A_{\mathrm{yr}}$ |
+| **Combined quadrature $\sigma_{I,\mathrm{tot}}$** | — | **`13,391.46`** | **`47,471.47`** | Includes $\delta P/P = 1\%$ on `14.70 pb` (`0.147 pb`) |
 
-**Conclusion for PC-1229:** Measuring low-energy real-photon PV asymmetries ($A_\gamma \sim 10^{-7}$) in fixed-target mode ($\mathrm{LH}_2$ or $^{12}\mathrm{C}$) is **statistically straightforward** at the Gamma Factory (days–weeks), limited by hadronic tagging against Bethe–Heitler $e^+e^-$ pairs and beam-helicity systematics. Closing the full superconvergence integral at the $O(\alpha G_F) \sim 10^{-7}$ level in GF–LHC colliding mode, however, requires $\mathcal{L}_{\gamma p} \gtrsim 10^{35}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ (roughly $10^4\times$ above the baseline parameters of `arXiv:2106.06584v1`) as well as theoretical resolution of any $C$-odd odderon contribution with $\alpha_O(0) \ge 1$.
+To verify error propagation **without built-in cancellation**, a seeded 2000-trial Monte Carlo (`rng = np.random.default_rng(12292026)`) samples every component above 1-to-1 around an **independent, unbalanced** synthetic input ($I_{\mathrm{low}} = +14.701679\,\mathrm{pb}$, $I_{\mathrm{mid}} = 0$, $I_{\mathrm{hi}} = 0$, sum `+14.701679 pb` — **not** a closure test):
+
+- Observed MC mean: **`-48.28 pb`** (standard error `294.03 pb`, consistent with injected `+14.70 pb`).
+- Observed MC std: **`13,149.61 pb`** (matches derived analytic quadrature `13,391.46 pb` to `1.81%`).
+- Empirical $3\sigma$ coverage around injected sum: **`0.997000`** (Gaussian expectation `0.9973`).
+- Single-year signal-to-noise ratio at box luminosity: **`SNR = 1.10e-3`** ($\sigma_{I,\mathrm{tot}}$ is **`911×`** larger than `14.70 pb` in box mode and **`3,229×`** larger in Gaussian mode). Holding $\sigma_{\mathrm{hc}} = 5\times 10^{-9}$ and $\delta P/P = 1\%$ fixed, reaching $3\sigma$ ($\sigma_{I,\mathrm{tot}} = 4.90\,\mathrm{pb}$) on the integrated sum rule requires **`8.15e6 yr/bin`** at baseline box luminosity (even steeper than the `52,959 yr` single-energy estimate for $A_\gamma = 10^{-7}$ because of the $\ln(\omega_b/\omega_a)$ integration weights).
+
+**Conclusion for PC-1229:** Measuring low-energy real-photon PV asymmetries ($A_\gamma \sim 10^{-7}$) in fixed-target mode ($\mathrm{LH}_2$ or $^{12}\mathrm{C}$) is **statistically straightforward** at the Gamma Factory (days–weeks), limited by hadronic tagging against Bethe–Heitler $e^+e^-$ pairs and beam-helicity systematics. Testing the full superconvergence integral at the `15 pb` ($O(\alpha G_F) \sim 10^{-7}$) scale in GF–LHC colliding mode, however, is **far beyond baseline parameters** (requiring roughly $10^6\text{–}10^7\times$ more luminosity-time than 1 yr/bin in box mode, plus theoretical resolution of any $C$-odd odderon contribution with $\alpha_O(0) \ge 1$).
 
 ---
 
