@@ -506,7 +506,10 @@ def verify_theorem2(certs: dict[str, Any]) -> dict[str, Any]:
     if max(abs(I_geze_rep_p), abs(I_geze_rep_m)) > mp.mpf("1e-45"):
         raise ValueError(f"geZe repaired 80-dps integral nonzero: {I_geze_rep_p}, {I_geze_rep_m}")
 
-    # 2e. gamma+e -> W^- + nu exact SM & anomalous kappa_W = 1 + dk theorem
+    # 2e. gamma+e -> W^- + nu exact SM & anomalous kappa_W = 1 + dk reproduction
+    # Reproduces Brodsky, Rizzo & Schmidt, Phys. Rev. D 52, 4929 (1995) [hep-ph/9505441v1],
+    # Eqs. (3), (4), and (8) at lambda = 0, with x = s/M_W^2 = 1/eps and factor 8 normalization
+    # (BRS Eq. (2): sigma = (1-P)(sigma_un + xi sigma_pol) -> Delta sigma_- = 4 sigma_pol = (tilde_sigma/2) f_genw).
     def eval_genw_exact(r: float, m1: float, hl: float, dk: float = 0.0):
         s = 1.0 / r
         q, p1, K, p2, tmM, _ = cms_u(s, m1, 0.0, 1.0, u_g)
@@ -559,7 +562,31 @@ def verify_theorem2(certs: dict[str, Any]) -> dict[str, Any]:
     I_genw_dk2 = sp.expand(I_genw_eps.coeff(dk_s, 2))
     expected_dk2 = sp.Rational(3, 4) * sp.log(eps_s_sym) + sp.Rational(13, 8) - sp.Rational(3, 2) * eps_s_sym + eps_s_sym * sp.log(eps_s_sym) - eps_s_sym**2 / 8
     if I_genw_sm != 0 or I_genw_lin != 0 or sp.simplify(I_genw_dk2 - expected_dk2) != 0:
-        raise ValueError(f"genW SR theorem failed: sm={I_genw_sm}, lin={I_genw_lin}, dk2={I_genw_dk2}")
+        raise ValueError(f"genW SR check failed: sm={I_genw_sm}, lin={I_genw_lin}, dk2={I_genw_dk2}")
+
+    # Regression check against hep-ph/9505441v1 (Brodsky, Rizzo & Schmidt 1995) Eqs. (3)-(4) and (8) at lambda=0
+    brs_norm = int(certs["thm2_brs95_norm_factor"])
+    x_s = sp.Symbol("x", positive=True)
+    T1_brs = -24 - 80 * x_s + 104 * x_s**2 - 32 * x_s * (3 + x_s) * sp.log(x_s)
+    T2_brs = x_s + 2 * x_s**2 - 3 * x_s**3 + 4 * x_s**2 * sp.log(x_s)
+    T3_brs = 48 * x_s * (1 - x_s) + 16 * x_s * (2 + x_s) * sp.log(x_s)
+    brs_sig_pol = (T1_brs + dk_s**2 * T2_brs - dk_s * T3_brs) / (32 * x_s**3)
+    if sp.simplify(genw_dm_expr - brs_norm * brs_sig_pol.subs(x_s, 1 / r_s)) != 0:
+        raise ValueError(f"thm2_brs95_norm_factor mismatch: {brs_norm} fails BRS Eq.(3) equivalence")
+    xm_s = 1 / eps_s_sym
+    brs_eq8_lam0 = (
+        dk_s**2 * (13 - 6 * sp.log(xm_s) - 8 * sp.log(xm_s) / xm_s)
+        + 64 * (sp.log(xm_s) / xm_s) * (1 + dk_s / 2)
+    ) / 64
+    brs_diff = sp.expand(I_genw_eps - brs_norm * brs_eq8_lam0)
+    # All O(log eps), O(1), and O(eps log eps) terms must match BRS Eq. (8) identically;
+    # only non-log O(eps) and O(eps^2 log eps, eps^2, eps^3) terms are omitted in BRS Eq. (8).
+    if (
+        sp.simplify(brs_diff.coeff(dk_s, 2) - (-sp.Rational(3, 2) * eps_s_sym - eps_s_sym**2 / 8)) != 0
+        or sp.simplify(brs_diff.coeff(dk_s, 1) - (-8 * eps_s_sym + 8 * eps_s_sym**2 - 4 * eps_s_sym**2 * sp.log(eps_s_sym))) != 0
+        or sp.simplify(brs_diff.subs(dk_s, 0) - (-18 * eps_s_sym + 16 * eps_s_sym**2 + 2 * eps_s_sym**3 - 12 * eps_s_sym**2 * sp.log(eps_s_sym))) != 0
+    ):
+        raise ValueError(f"BRS Eq.(8) large-cutoff mismatch: {brs_diff}")
 
     # Finite m_e check for repaired KL Eq. (9.11) (with r_Z -> r_W)
     b04 = mp.mpf("0.04")
@@ -615,6 +642,8 @@ def verify_theorem2(certs: dict[str, Any]) -> dict[str, Any]:
         "thm2_genw_sr_sm_and_Odk1_zero": True,
         "thm2_genw_dk2_log_coeff": "3/4",
         "thm2_genw_dk2_const": "13/8",
+        "thm2_brs95_norm_factor": brs_norm,
+        "thm2_brs95_eq3_eq8_match_ok": True,
         "thm2_genw_repaired_80dps": float(f"{abs(I_genw_rep):.3e}"),
         "thm2_gnwe_asym_sigma_pb": round(float(sig_gn_asym_pb), 6),
         "thm2_appb_couplings_exact_ok": True,

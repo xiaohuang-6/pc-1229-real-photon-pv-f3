@@ -41,6 +41,8 @@
   "thm1_rho_tail_factor_5600": 0.0457196476,
   "thm1_tensor_gauge_crossing_ok": true,
   "thm2_appb_couplings_exact_ok": true,
+  "thm2_brs95_eq3_eq8_match_ok": true,
+  "thm2_brs95_norm_factor": 8,
   "thm2_genw_dk2_const": "13/8",
   "thm2_genw_dk2_log_coeff": "3/4",
   "thm2_genw_dk_feynman_err": 1.782e-14,

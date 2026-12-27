@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""20/20 adversarial tamper suite for PC-1229 verifier and manifest.
+"""21/21 adversarial tamper suite for PC-1229 verifier and manifest.
 
 Each test mutates a single certificate, physical assumption, or manifest digest
 and asserts BOTH failure AND an exact expected error substring.
@@ -178,7 +178,14 @@ def main() -> None:
         V.run_verification(c, check_manifest=False)
     expect_err("20_toy_sig300_d_ctr", t20, "thm3_toy_const_sig300_d_ctr mismatch")
 
-    print("TAMPER_TESTS_REJECTED=20/20")
+    # 21. Reject wrong Brodsky-Rizzo-Schmidt (hep-ph/9505441) normalization factor (4 instead of 8)
+    def t21():
+        c = copy.deepcopy(certs)
+        c["thm2_brs95_norm_factor"] = "4"
+        V.run_verification(c, check_manifest=False)
+    expect_err("21_brs95_norm_factor", t21, "thm2_brs95_norm_factor mismatch")
+
+    print("TAMPER_TESTS_REJECTED=21/21")
 
 
 if __name__ == "__main__":
